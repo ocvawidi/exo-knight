@@ -10,7 +10,6 @@ const characters = [
 
 export default function Home() {
   const [active, setActive] = useState("Sasya");
-  const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
 
   function startSession() {

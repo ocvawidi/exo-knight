@@ -1,8 +1,32 @@
 # Test Plan — Exo Knight
 
-Status: PROVISIONAL
+Status: ACTIVE — P4 backup/offline verification complete with limitations
+
+## Automated commands
+
+- `npm run lint` — ESLint flat config.
+- `npm run typecheck` — TypeScript no-emit check.
+- `npm run test:unit` — Vitest/jsdom component tests.
+- `npm run build` — Next.js production build.
+- `npm run test:e2e` — Playwright Chromium smoke tests against `next start`.
+- `npm audit --audit-level=high` — dependency gate; high/critical findings fail.
+
+The e2e suite stores traces and screenshots only on failure. It uses no auth
+state or secrets. Current smoke coverage verifies homepage behavior, mobile
+horizontal-overflow behavior, session creation, editor reload persistence,
+autosave indicator, checkpoint display, unknown-session not-found, delete
+confirmation, backup export/import preview and confirmation, and
+ONLINE/OFFLINE browser events.
 
 ## Test approach
+
+P2/P4 automated coverage is in `tests/unit/checkpoint/repository.test.ts` and
+uses `fake-indexeddb`: 12 tests pass for lifecycle/reopen, stale revisions,
+ordered immutable checkpoints, multi-session export/import round-trip,
+collision handling, malformed/incompatible/broken-reference no-mutation,
+cascade delete, character knowledge, and the newer-database-version guard.
+Real storage-quota exhaustion, low-level rollback fault injection, and physical
+touch-device behavior remain `NOT CHECKED`.
 
 Test observable roleplay behavior against explicit rules, not subjective style alone. Use `tests/continuity_cases.md` as the initial regression suite. The skill files define workflows; tests must verify the behavior actually implemented by the runtime, not merely the presence of documentation.
 
@@ -64,8 +88,11 @@ For each case:
 
 ## Not yet specified
 
-- Automated test harness.
+- Forced low-level transaction failure injection is `NOT CHECKED`; fake-indexeddb
+  does not provide a stable public fault-injection API for proving every browser
+  rollback path. Invalid/collision/broken-reference imports are verified to
+  leave the database unchanged.
 - Scoring rubric and quantitative thresholds.
 - Supported model/runtime matrix.
-- Continuous integration and release gating.
+- Vercel Preview/Deployment Checks are external and currently `NOT VERIFIED`.
 - How test fixtures will be stored and versioned beyond this initial Markdown suite.
